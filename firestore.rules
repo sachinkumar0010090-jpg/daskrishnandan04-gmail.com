@@ -1,0 +1,228 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidFeeStatus(status) {
+      return status in ['Paid', 'Partial', 'Overdue'];
+    }
+
+    function isValidBillStatus(status) {
+      return status in ['Paid', 'Partial', 'Pending', 'Overdue'];
+    }
+
+    function isValidPaymentMethod(method) {
+      return method in ['Cash', 'eSewa', 'Khalti', 'Bank Transfer'];
+    }
+
+    function isValidPortalRole(role) {
+      return role in ['admin', 'principal', 'teacher', 'parent'];
+    }
+
+    // Schema validator: Student
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+               'rollId', 'fullName', 'gradeSection', 'guardianName', 'guardianPhone',
+               'busRoute', 'attendancePercent', 'termAverage', 'tuitionFeeNpr',
+               'labFeeNpr', 'busFeeNpr', 'feeStatus', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'rollId', 'fullName', 'gradeSection', 'guardianName', 'guardianPhone',
+               'busRoute', 'attendancePercent', 'termAverage', 'tuitionFeeNpr',
+               'labFeeNpr', 'busFeeNpr', 'feeStatus', 'createdAt', 'updatedAt'
+             ]) &&
+             data.rollId is string && data.rollId.size() >= 1 && data.rollId.size() <= 40 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+             data.gradeSection is string && data.gradeSection.size() >= 1 && data.gradeSection.size() <= 40 &&
+             data.guardianName is string && data.guardianName.size() >= 1 && data.guardianName.size() <= 120 &&
+             data.guardianPhone is string && data.guardianPhone.size() <= 40 &&
+             data.busRoute is string && data.busRoute.size() <= 80 &&
+             data.attendancePercent is int && data.attendancePercent >= 0 && data.attendancePercent <= 100 &&
+             data.termAverage is number && data.termAverage >= 0 && data.termAverage <= 100 &&
+             data.tuitionFeeNpr is int && data.tuitionFeeNpr >= 0 && data.tuitionFeeNpr <= 1000000 &&
+             data.labFeeNpr is int && data.labFeeNpr >= 0 && data.labFeeNpr <= 1000000 &&
+             data.busFeeNpr is int && data.busFeeNpr >= 0 && data.busFeeNpr <= 1000000 &&
+             isValidFeeStatus(data.feeStatus) &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Schema validator: FeeBill
+    function isValidFeeBill(data) {
+      return data.keys().hasAll([
+               'billNumber', 'studentId', 'studentName', 'rollId', 'gradeSection',
+               'billingMonth', 'tuitionFeeNpr', 'labFeeNpr', 'busFeeNpr',
+               'totalAmountNpr', 'paidAmountNpr', 'status', 'dueDateLabel',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'billNumber', 'studentId', 'studentName', 'rollId', 'gradeSection',
+               'billingMonth', 'tuitionFeeNpr', 'labFeeNpr', 'busFeeNpr',
+               'totalAmountNpr', 'paidAmountNpr', 'status', 'dueDateLabel',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.billNumber is string && data.billNumber.size() >= 1 && data.billNumber.size() <= 40 &&
+             isValidId(data.studentId) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.rollId is string && data.rollId.size() >= 1 && data.rollId.size() <= 40 &&
+             data.gradeSection is string && data.gradeSection.size() >= 1 && data.gradeSection.size() <= 40 &&
+             data.billingMonth is string && data.billingMonth.size() >= 1 && data.billingMonth.size() <= 40 &&
+             data.tuitionFeeNpr is int && data.tuitionFeeNpr >= 0 && data.tuitionFeeNpr <= 1000000 &&
+             data.labFeeNpr is int && data.labFeeNpr >= 0 && data.labFeeNpr <= 1000000 &&
+             data.busFeeNpr is int && data.busFeeNpr >= 0 && data.busFeeNpr <= 1000000 &&
+             data.totalAmountNpr is int && data.totalAmountNpr >= 0 && data.totalAmountNpr <= 3000000 &&
+             data.paidAmountNpr is int && data.paidAmountNpr >= 0 && data.paidAmountNpr <= 3000000 &&
+             isValidBillStatus(data.status) &&
+             data.dueDateLabel is string && data.dueDateLabel.size() <= 40 &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Schema validator: PaymentReceipt
+    function isValidPaymentReceipt(data) {
+      return data.keys().hasAll([
+               'receiptNumber', 'studentId', 'studentName', 'rollId', 'gradeSection',
+               'billingMonth', 'amountNpr', 'paymentMethod', 'paidDateLabel',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'receiptNumber', 'studentId', 'studentName', 'rollId', 'gradeSection',
+               'billId', 'billingMonth', 'amountNpr', 'paymentMethod', 'referenceNote',
+               'paidDateLabel', 'createdAt', 'updatedAt'
+             ]) &&
+             data.receiptNumber is string && data.receiptNumber.size() >= 1 && data.receiptNumber.size() <= 40 &&
+             isValidId(data.studentId) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.rollId is string && data.rollId.size() >= 1 && data.rollId.size() <= 40 &&
+             data.gradeSection is string && data.gradeSection.size() >= 1 && data.gradeSection.size() <= 40 &&
+             (!('billId' in data) || isValidId(data.billId)) &&
+             data.billingMonth is string && data.billingMonth.size() >= 1 && data.billingMonth.size() <= 40 &&
+             data.amountNpr is int && data.amountNpr >= 1 && data.amountNpr <= 3000000 &&
+             isValidPaymentMethod(data.paymentMethod) &&
+             (!('referenceNote' in data) || (data.referenceNote is string && data.referenceNote.size() <= 200)) &&
+             data.paidDateLabel is string && data.paidDateLabel.size() >= 1 && data.paidDateLabel.size() <= 40 &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Schema validator: PortalSettings
+    function isValidPortalSettings(data) {
+      return data.keys().hasAll(['activeRole', 'currentMonth', 'sampleSeeded', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['activeRole', 'currentMonth', 'sampleSeeded', 'createdAt', 'updatedAt']) &&
+             isValidPortalRole(data.activeRole) &&
+             data.currentMonth is string && data.currentMonth.size() >= 1 && data.currentMonth.size() <= 40 &&
+             data.sampleSeeded is bool &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // User-scoped collections (strict per-user isolation)
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /students/{studentId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(studentId);
+        allow create: if isOwner(userId) &&
+                         isValidId(studentId) &&
+                         isValidStudent(incoming()) &&
+                         isValidTimestamp(incoming().createdAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(studentId) &&
+                         isValidStudent(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'rollId', 'fullName', 'gradeSection', 'guardianName', 'guardianPhone',
+                           'busRoute', 'attendancePercent', 'termAverage', 'tuitionFeeNpr',
+                           'labFeeNpr', 'busFeeNpr', 'feeStatus', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(studentId);
+      }
+
+      match /bills/{billId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(billId);
+        allow create: if isOwner(userId) &&
+                         isValidId(billId) &&
+                         isValidFeeBill(incoming()) &&
+                         isValidTimestamp(incoming().createdAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(billId) &&
+                         isValidFeeBill(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().studentId == existing().studentId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'paidAmountNpr', 'status', 'dueDateLabel', 'tuitionFeeNpr',
+                           'labFeeNpr', 'busFeeNpr', 'totalAmountNpr', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(billId);
+      }
+
+      match /payments/{paymentId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(paymentId);
+        allow create: if isOwner(userId) &&
+                         isValidId(paymentId) &&
+                         isValidPaymentReceipt(incoming()) &&
+                         isValidTimestamp(incoming().createdAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(paymentId) &&
+                         isValidPaymentReceipt(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().studentId == existing().studentId &&
+                         incoming().receiptNumber == existing().receiptNumber &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'paymentMethod', 'referenceNote', 'paidDateLabel', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(paymentId);
+      }
+
+      match /settings/{settingId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow create: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         isValidPortalSettings(incoming()) &&
+                         isValidTimestamp(incoming().createdAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         isValidPortalSettings(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'activeRole', 'currentMonth', 'sampleSeeded', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+    }
+  }
+}

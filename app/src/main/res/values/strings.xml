@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">St. Xavier Smart</string>
+    <string name="school_subtitle">Estd 2080 • Rautahat</string>
+    <string name="session_badge">Session BS 2081</string>
+    <string name="default_month">Mangsir</string>
+    <string name="default_staff_title">School Bursar</string>
+    <string name="default_staff_name">Rameshwar Yadav</string>
+
+    <!-- Auth -->
+    <string name="auth_title">St. Xavier Smart</string>
+    <string name="auth_subtitle">School Management &amp; Fee Portal</string>
+    <string name="auth_description">Sign in with your Google account to manage student profiles, monthly BS fee bills, payment receipts, and academic overviews securely in the cloud.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="signing_in">Signing in…</string>
+
+    <!-- Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_overview_full">Overview &amp; Activities</string>
+    <string name="nav_students">Students</string>
+    <string name="nav_students_full">Students &amp; Profiles</string>
+    <string name="nav_fees">Fees &amp; Bills</string>
+    <string name="nav_fees_full">Monthly Fees &amp; Bills</string>
+    <string name="nav_payments">Payments</string>
+    <string name="nav_payments_full">Payments &amp; Receipts</string>
+    <string name="active_portal_view">Active Portal View</string>
+
+    <!-- Roles -->
+    <string name="role_admin">Admin &amp; Finance</string>
+    <string name="role_principal">Principal &amp; Academic</string>
+    <string name="role_teacher">Teacher &amp; Class</string>
+    <string name="role_parent">Parent &amp; Student</string>
+
+    <!-- Common Actions -->
+    <string name="action_add_student">Add Student</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_generate_bill">Generate Bill</string>
+    <string name="action_record_payment">Record Payment</string>
+    <string name="action_share_receipt">Share Receipt</string>
+    <string name="action_restore_samples">Load Sample Roster</string>
+    <string name="action_back">Back</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="action_retry">Retry</string>
+</resources>

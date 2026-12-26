@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student record with guardian details, attendance, term average, and monthly fee structure.",
+      "type": "object",
+      "properties": {
+        "rollId": { "type": "string", "description": "Unique student roll identifier (e.g. SX-2081-042)." },
+        "fullName": { "type": "string", "description": "Student full name." },
+        "gradeSection": { "type": "string", "description": "Class and section (e.g. Grade 8-A)." },
+        "guardianName": { "type": "string", "description": "Primary guardian full name." },
+        "guardianPhone": { "type": "string", "description": "Guardian contact phone number." },
+        "busRoute": { "type": "string", "description": "School transport route or Self / Walk." },
+        "attendancePercent": { "type": "integer", "description": "Attendance percentage (0-100)." },
+        "termAverage": { "type": "number", "description": "1st term average score percentage (0-100)." },
+        "tuitionFeeNpr": { "type": "integer", "description": "Monthly tuition fee in NPR." },
+        "labFeeNpr": { "type": "integer", "description": "Monthly computer and lab fee in NPR." },
+        "busFeeNpr": { "type": "integer", "description": "Monthly school bus fee in NPR." },
+        "feeStatus": { "type": "string", "enum": ["Paid", "Partial", "Overdue"], "description": "Current month fee status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "rollId",
+        "fullName",
+        "gradeSection",
+        "guardianName",
+        "guardianPhone",
+        "busRoute",
+        "attendancePercent",
+        "termAverage",
+        "tuitionFeeNpr",
+        "labFeeNpr",
+        "busFeeNpr",
+        "feeStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeeBill": {
+      "title": "FeeBill",
+      "description": "Monthly itemized fee invoice issued for a student.",
+      "type": "object",
+      "properties": {
+        "billNumber": { "type": "string", "description": "Invoice number (e.g. BILL-2081-042-MG)." },
+        "studentId": { "type": "string", "description": "Firestore document ID of the student." },
+        "studentName": { "type": "string", "description": "Denormalized student full name." },
+        "rollId": { "type": "string", "description": "Denormalized student roll ID." },
+        "gradeSection": { "type": "string", "description": "Denormalized grade and section." },
+        "billingMonth": { "type": "string", "description": "Nepali BS billing month label." },
+        "tuitionFeeNpr": { "type": "integer", "description": "Tuition fee line item in NPR." },
+        "labFeeNpr": { "type": "integer", "description": "Computer and lab fee line item in NPR." },
+        "busFeeNpr": { "type": "integer", "description": "Transport fee line item in NPR." },
+        "totalAmountNpr": { "type": "integer", "description": "Total billed amount in NPR." },
+        "paidAmountNpr": { "type": "integer", "description": "Cumulative amount paid against this bill in NPR." },
+        "status": { "type": "string", "enum": ["Paid", "Partial", "Pending", "Overdue"], "description": "Invoice settlement status." },
+        "dueDateLabel": { "type": "string", "description": "Due date label in BS calendar." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "billNumber",
+        "studentId",
+        "studentName",
+        "rollId",
+        "gradeSection",
+        "billingMonth",
+        "tuitionFeeNpr",
+        "labFeeNpr",
+        "busFeeNpr",
+        "totalAmountNpr",
+        "paidAmountNpr",
+        "status",
+        "dueDateLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentReceipt": {
+      "title": "PaymentReceipt",
+      "description": "Recorded fee payment receipt linked to a student and optional bill.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "description": "Receipt identifier (e.g. RCP-2081-1042)." },
+        "studentId": { "type": "string", "description": "Firestore document ID of the student." },
+        "studentName": { "type": "string", "description": "Denormalized student full name." },
+        "rollId": { "type": "string", "description": "Denormalized student roll ID." },
+        "gradeSection": { "type": "string", "description": "Denormalized grade and section." },
+        "billId": { "type": "string", "description": "Optional linked FeeBill document ID." },
+        "billingMonth": { "type": "string", "description": "Nepali BS month paid for." },
+        "amountNpr": { "type": "integer", "description": "Amount received in NPR." },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "eSewa", "Khalti", "Bank Transfer"], "description": "Payment channel." },
+        "referenceNote": { "type": "string", "description": "Optional reference or remark." },
+        "paidDateLabel": { "type": "string", "description": "Payment date label in BS calendar." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "receiptNumber",
+        "studentId",
+        "studentName",
+        "rollId",
+        "gradeSection",
+        "billingMonth",
+        "amountNpr",
+        "paymentMethod",
+        "paidDateLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortalSettings": {
+      "title": "PortalSettings",
+      "description": "User-scoped portal preferences and initial roster seed tracking.",
+      "type": "object",
+      "properties": {
+        "activeRole": { "type": "string", "enum": ["admin", "principal", "teacher", "parent"], "description": "Selected portal perspective." },
+        "currentMonth": { "type": "string", "description": "Active BS billing month name." },
+        "sampleSeeded": { "type": "boolean", "description": "Whether the starter roster was initialized." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["activeRole", "currentMonth", "sampleSeeded", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Per-user school student directory records."
+    },
+    "/users/{userId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/FeeBill" },
+      "description": "Per-user monthly student fee invoices."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentReceipt" },
+      "description": "Per-user payment receipts ledger."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PortalSettings" },
+      "description": "Per-user portal view settings and seed marker."
+    }
+  }
+}
